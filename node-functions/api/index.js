@@ -6,7 +6,7 @@
 
 // 基本默认配置
 const ORIGIN_URL = 'https://assets.glow-prow.top'
-const TEST_URL = 'http://localhost:8088'
+const TEST_URL = 'http://localhost:8089'
 
 // 路径配置
 const RESOURCE_CONFIG = {
@@ -114,7 +114,19 @@ function isDebug(env) {
     return (env.NODE_ENV || 'production') === 'development';
 }
 
-function getOriginURL(env) {
+function getOriginURL(env, request = null) {
+    if (request) {
+        try {
+            const url = new URL(request.url);
+            const envParam = url.searchParams.get('env');
+            if (envParam === 'local' || envParam === 'offline') {
+                return env.TARGET_TEST_DOMAIN || TEST_URL;
+            }
+            if (envParam === 'online' || envParam === 'prod') {
+                return env.TARGET_DOMAIN || ORIGIN_URL;
+            }
+        } catch (_) {}
+    }
     if (isDebug(env)) return env.TARGET_TEST_DOMAIN || TEST_URL;
     return env.TARGET_DOMAIN || ORIGIN_URL;
 }
@@ -196,7 +208,7 @@ function getSecurityHeaders(request, env) {
  */
 async function getEmptyImageResponse(request, env) {
     try {
-        const emptyImageUrl = `${getOriginURL(env)}${RESOURCE_CONFIG.emptyImagePath}`;
+        const emptyImageUrl = `${getOriginURL(env, request)}${RESOURCE_CONFIG.emptyImagePath}`;
         const response = await fetch(emptyImageUrl);
 
         if (response.ok) {
@@ -329,7 +341,7 @@ export async function onRequestGet({ request, env, geo, clientIp }) {
         // Promise.any 并行竞速 —— 所有路径同时请求，第一个成功就返回
         // 原来串行最坏需等待 N 次请求，现在只需等待最快的那一个
         const patterns = generatePathPatterns(decodedCategory, decodedId);
-        const originURL = getOriginURL(env);
+        const originURL = getOriginURL(env, request);
 
         try {
             const response = await fetchImageParallel(patterns, originURL);
