@@ -26,3 +26,15 @@ t: 代表类型
 - 当指定data数据中type则精准从对应类型目录下获取
 
 id: 代表id，物品具体映射表内标识
+
+## 本地开发
+
+固定监听 **`8084`** 端口（完整多项目端口规范见工作区根目录 [PORTS.md](../PORTS.md)）：
+
+```bash
+npm run dev
+# 或加载本地 .env.development
+npm run dev:local
+```
+
+主站前端（`8080`）在设置页将资源/模型源切换为 `local-test` 后，会通过 `/assets-proxy` 和 `/assets-mode` 代理到 `http://localhost:8084`。
