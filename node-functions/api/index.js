@@ -64,11 +64,15 @@ const RESOURCE_CONFIG = {
         shipUpgrade: ['/ships/shipUpgrades'],
 
         // ── 其他独立分类 ──
+        items: ['/items'],
         commodities: ['/commodities'],
-        damages: ['/damages'],
+        'damages/aggressivity': ['/damages/aggressivity'],
+        'damages/armor': ['/damages/armor'],
         factions: ['/factions'],
         materials: ['/materials'],
         modifications: ['/modifications'],
+        'modifications/slotTypeIcons': ['/modifications/slotTypeIcons'],
+        slotTypeIcons: ['/modifications/slotTypeIcons'],
         npcs: ['/npcs'],
         enemies: ['/enemies'],
         ships: ['/ships'],
@@ -125,7 +129,7 @@ function getOriginURL(env, request = null) {
             if (envParam === 'online' || envParam === 'prod') {
                 return env.TARGET_DOMAIN || ORIGIN_URL;
             }
-        } catch (_) {}
+        } catch (_) { }
     }
     if (isDebug(env)) return env.TARGET_TEST_DOMAIN || TEST_URL;
     return env.TARGET_DOMAIN || ORIGIN_URL;
