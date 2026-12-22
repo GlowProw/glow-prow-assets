@@ -1,7 +1,7 @@
 {
   "name": "glow-prow-assets",
   "private": true,
-  "version": "0.0.11",
+  "version": "0.0.12",
   "type": "module",
   "scripts": {
     "dev": "edgeone pages dev --port 8084",

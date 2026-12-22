@@ -110,8 +110,8 @@ const ANTI_LEECH_CONFIG = {
     allowEmptyReferer: true,
     // 缓存时间（秒）
     cacheTime: 21600,               // 6小时
-    // 空图片缓存时间（秒）
-    emptyImageCacheTime: 3600       // 1小时
+    // 空图片缓存时间（秒），必须比 cacheTime 更久，避免不存在的图片反复回源
+    emptyImageCacheTime: 86400      // 24小时
 };
 
 function isDebug(env) {
@@ -146,6 +146,22 @@ function generatePathPatterns(category, id, config = RESOURCE_CONFIG) {
     }
 
     return [...new Set(patterns)];
+}
+
+/**
+ * 归一化资源 id
+ * 船只升级图标按阶数命名（xxx1、xxx2 ...），各阶共用同一张 xxx.webp，
+ * 去掉末尾数字可复用同一份源站资源，减少回源与存储开支
+ */
+function normalizeResourceId(category, id, config = RESOURCE_CONFIG) {
+    const basePaths = config.basePaths[category] || [];
+    if (basePaths.includes('/ships/shipUpgrades')) {
+        const sharedId = id.replace(/\d+$/, '');
+        if (sharedId) {
+            return sharedId;
+        }
+    }
+    return id;
 }
 
 /**
@@ -323,7 +339,7 @@ export async function onRequestGet({ request, env, geo, clientIp }) {
     }
 
     const decodedCategory = decodeURIComponent(t);
-    const decodedId = decodeURIComponent(id);
+    const decodedId = normalizeResourceId(decodedCategory, decodeURIComponent(id));
 
     if (!RESOURCE_CONFIG.basePaths[decodedCategory]) {
         return new Response(JSON.stringify({
