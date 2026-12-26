@@ -4,7 +4,7 @@
   "version": "0.0.12",
   "type": "module",
   "scripts": {
-    "dev": "edgeone pages dev --port 8084",
+    "dev": "edgeone pages dev --port 8084 --skip-env-sync --skip-ai-gateway-sync",
     "dev:local": "edgeone pages dev --port 8084 --env-file .env.development",
     "test:organize": "node ./srcipt/organize_downloads.js"
   },
